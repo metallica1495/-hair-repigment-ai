@@ -7,6 +7,7 @@ from .pubmed import PubMedClient
 from .europe_pmc import EuropePMCClient
 from .annotate import annotate_paper
 from .evidence import validate_evidence, rank_targets
+from .dataset import merge_paper_sets
 from .reporting import write_json, write_markdown
 
 def _read_json(path):
@@ -51,6 +52,18 @@ def collect_europepmc(args):
                 "papers": [p.to_dict() for p in papers]}, out / "papers.json")
     print(f"Saved {len(papers)} unique PMID records to {out / 'papers.json'}")
 
+def merge(args):
+    datasets = []
+    for path in args.inputs:
+        data = _read_json(path)
+        source = data.get("metadata", {}).get("source", Path(path).parent.name)
+        datasets.append((source, data.get("papers", [])))
+    papers = merge_paper_sets(datasets)
+    write_json({"metadata": {"retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+                             "source": "merged PMID-linked literature datasets",
+                             "input_count": len(datasets)}, "papers": papers}, args.out)
+    print(f"Merged {sum(len(x[1]) for x in datasets)} records into {len(papers)} unique PMIDs -> {args.out}")
+
 def annotate(args):
     source = _read_json(args.input)
     result = {"metadata": source.get("metadata", {}),
@@ -94,6 +107,10 @@ def main():
     p.add_argument("--config", default="config/europe_pmc_queries.json")
     p.add_argument("--out", default="data/europepmc")
     p.set_defaults(func=collect_europepmc)
+    p = sub.add_parser("merge", help="Merge literature datasets and deduplicate by PMID")
+    p.add_argument("--inputs", nargs="+", required=True)
+    p.add_argument("--out", default="data/merged/papers.json")
+    p.set_defaults(func=merge)
     p = sub.add_parser("annotate", help="Add gene, pathway, phenotype and keyword discovery tags")
     p.add_argument("--input", default="data/raw/papers.json")
     p.add_argument("--out", default="data/processed/annotated.json")

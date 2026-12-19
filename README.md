@@ -10,7 +10,8 @@ The project's scientific priority is to distinguish restoration of pigment in an
 
 - Retrieves bibliographic records and abstracts from PubMed (NCBI E-utilities).
 - Retrieves PMID-linked records from Europe PMC (REST API).
-- Searches NCBI GEO DataSets and downloads processed GEO Series Matrix files for selected GSE accessions.\n- Extracts per-sample submitter metadata and matrix dimensions while explicitly refusing to infer gray/pigmented/control labels.
+- Searches NCBI GEO DataSets and downloads processed GEO Series Matrix files for selected GSE accessions.
+- Extracts per-sample submitter metadata and matrix dimensions while explicitly refusing to infer gray/pigmented/control labels.
 - Maps candidate human genes to UniProtKB accessions and associated Reactome pathways.
 - Deduplicates within each source by PMID.
 - Tags literature with candidate gene/protein mentions (including MITF, TYR, TYRP1, DCT, KIT, KITLG, WNT/β-catenin, EDN1/EDNRB, BCL2, MC1R, IRF4, SOX10, PAX3, TP53 and NRF2/NFE2L2).

@@ -19,15 +19,15 @@ class FakeSession:
 
 def test_geo_search_returns_ids():
     client = GEOClient()
-    client.session = FakeSession({"esearchresult": {"idlist": ["123", "456"]}})
+    client.session = FakeSession(Response({"esearchresult": {"idlist": ["123", "456"]}}))
     assert client.search("hair follicle", retmax=2) == ["123", "456"]
 
 def test_geo_summaries_normalizes_accession_and_metadata():
     client = GEOClient()
-    client.session = FakeSession({"result": {"uids": ["123"], "123": {
+    client.session = FakeSession(Response({"result": {"uids": ["123"], "123": {
         "accession": "GSE123", "title": "Hair follicle dataset",
         "summary": "Expression profile", "gpl": "GPL1", "taxon": "Homo sapiens",
-        "n_samples": "8", "pubmedids": ["12345678"]}}})
+        "n_samples": "8", "pubmedids": ["12345678"]}}}))
     item = client.summaries(["123"])[0]
     assert item["accession"] == "GSE123"
     assert item["sample_count"] == "8"

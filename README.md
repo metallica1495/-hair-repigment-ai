@@ -9,7 +9,9 @@ The project's scientific priority is to distinguish restoration of pigment in an
 ## What v0.3 does
 
 - Retrieves bibliographic records and abstracts from PubMed (NCBI E-utilities).
-- Retrieves PMID-linked records from Europe PMC (REST API).\n- Searches NCBI GEO DataSets and retrieves series/platform/sample metadata (metadata discovery only in this release).\n- Maps candidate human genes to UniProtKB accessions and associated Reactome pathways.
+- Retrieves PMID-linked records from Europe PMC (REST API).
+- Searches NCBI GEO DataSets and retrieves series/platform/sample metadata (metadata discovery only in this release).
+- Maps candidate human genes to UniProtKB accessions and associated Reactome pathways.
 - Deduplicates within each source by PMID.
 - Tags literature with candidate gene/protein mentions (including MITF, TYR, TYRP1, DCT, KIT, KITLG, WNT/β-catenin, EDN1/EDNRB, BCL2, MC1R, IRF4, SOX10, PAX3, TP53 and NRF2/NFE2L2).
 - Tags candidate pathways including melanogenesis, melanocyte stem-cell maintenance, WNT/β-catenin, KIT/KITLG, oxidative stress, senescence/DNA damage, follicular niche and retinoid signaling.

@@ -18,21 +18,28 @@ GSE_RE = re.compile(r"^GSE(\d+)$", re.IGNORECASE)
 def matrix_url(accession: str) -> str:
     match = GSE_RE.fullmatch(accession.strip())
     if not match:
-        raise ValueError(f"Expected a GEO Series accession such as GSE12345, got {accession!r}")
+        raise ValueError(
+            f"Expected a GEO Series accession such as GSE12345, got {accession!r}"
+        )
     digits = match.group(1)
     bucket = f"GSE{digits[:-3]}nnn" if len(digits) > 3 else "GSEnnn"
     canonical = f"GSE{digits}"
-    return (f"https://ftp.ncbi.nlm.nih.gov/geo/series/{bucket}/{canonical}/"
-            f"matrix/{canonical}_series_matrix.txt.gz")
+    return (
+        f"https://ftp.ncbi.nlm.nih.gov/geo/series/{bucket}/{canonical}/"
+        f"matrix/{canonical}_series_matrix.txt.gz"
+    )
 
 
 class GEOSeriesMatrixClient:
     def __init__(self, timeout: int = 180):
         self.timeout = timeout
         self.session = requests.Session()
-        retry = Retry(total=3, backoff_factor=1,
-                      status_forcelist=[429, 500, 502, 503, 504],
-                      allowed_methods=["GET"])
+        retry = Retry(
+            total=3,
+            backoff_factor=1,
+            status_forcelist=[429, 500, 502, 503, 504],
+            allowed_methods=["GET"],
+        )
         self.session.mount("https://", HTTPAdapter(max_retries=retry))
 
     def download(self, accession: str, out_dir: str | Path) -> Path:
@@ -40,32 +47,34 @@ class GEOSeriesMatrixClient:
         response = self.session.get(url, timeout=self.timeout)
         response.raise_for_status()
         payload = response.content
-        # Validate gzip before persisting so HTML/error payloads are not mistaken for data.
         try:
             with gzip.GzipFile(fileobj=io.BytesIO(payload)) as stream:
                 stream.read(1)
         except (OSError, EOFError) as exc:
-            raise ValueError(f"GEO response for {accession} is not a valid gzip matrix") from exc
+            raise ValueError(
+                f"GEO response for {accession} is not a valid gzip matrix"
+            ) from exc
         target = Path(out_dir) / f"{accession.upper()}_series_matrix.txt.gz"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(payload)
         return target
 
 
-def inspect_series_matrix(path: str | Path, accession: str | None = None) -> dict[str, Any]:
-    """Extract sample-level metadata and matrix dimensions; never infer biological groups."""
-    p = Path(path)
-    opener = gzip.open if p.suffix == ".gz" else open
+def inspect_series_matrix(
+    path: str | Path, accession: str | None = None
+) -> dict[str, Any]:
+    """Extract sample metadata and matrix dimensions; never infer biological groups."""
+    source = Path(path)
+    opener = gzip.open if source.suffix == ".gz" else open
     sample_fields: dict[str, list[str]] = {}
     table_started = False
     table_ended = False
-    sample_ids: list[str] = []
     probe_count = 0
     expression_columns: int | None = None
-    with opener(p, "rt", encoding="utf-8", errors="replace", newline="") as handle:
+
+    with opener(source, "rt", encoding="utf-8", errors="replace", newline="") as handle:
         for line in handle:
-            line = line.rstrip("\r
-")
+            line = line.rstrip("\r\n")
             if line == "!series_matrix_table_begin":
                 table_started = True
                 reader = csv.reader(handle, delimiter="\t", quotechar='"')
@@ -78,8 +87,11 @@ def inspect_series_matrix(path: str | Path, accession: str | None = None) -> dic
                     if row:
                         probe_count += 1
                 break
+
             if line.startswith("!Sample_"):
-                fields = next(csv.reader([line], delimiter="\t", quotechar='"'), [])
+                fields = next(
+                    csv.reader([line], delimiter="\t", quotechar='"'), []
+                )
                 if fields:
                     key = fields[0].removeprefix("!Sample_")
                     field_key = key
@@ -90,21 +102,21 @@ def inspect_series_matrix(path: str | Path, accession: str | None = None) -> dic
                     sample_fields[field_key] = fields[1:]
 
     sample_ids = sample_fields.get("geo_accession", [])
-    n_samples = len(sample_ids)
     samples = []
-    for idx in range(n_samples):
-        sample = {"geo_accession": sample_ids[idx]}
+    for index, sample_id in enumerate(sample_ids):
+        sample = {"geo_accession": sample_id}
         for key, values in sample_fields.items():
-            if key == "geo_accession":
-                continue
-            sample[key] = values[idx] if idx < len(values) else ""
+            if key != "geo_accession":
+                sample[key] = values[index] if index < len(values) else ""
         samples.append(sample)
 
     return {
-        "accession": (accession or p.name.split("_series_matrix", 1)[0]).upper(),
-        "source_file": p.name,
+        "accession": (
+            accession or source.name.split("_series_matrix", 1)[0]
+        ).upper(),
+        "source_file": source.name,
         "source_format": "GEO Series Matrix",
-        "sample_count": n_samples,
+        "sample_count": len(sample_ids),
         "sample_metadata_fields": sorted(sample_fields),
         "samples": samples,
         "matrix_table_present": table_started,

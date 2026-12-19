@@ -83,11 +83,11 @@ def inspect_series_matrix(path: str | Path, accession: str | None = None) -> dic
                 if fields:
                     key = fields[0].removeprefix("!Sample_")
                     field_key = key
-                suffix = 2
-                while field_key in sample_fields:
-                    field_key = f"{key}_{suffix}"
-                    suffix += 1
-                sample_fields[field_key] = fields[1:]
+                    suffix = 2
+                    while field_key in sample_fields:
+                        field_key = f"{key}_{suffix}"
+                        suffix += 1
+                    sample_fields[field_key] = fields[1:]
 
     sample_ids = sample_fields.get("geo_accession", [])
     n_samples = len(sample_ids)

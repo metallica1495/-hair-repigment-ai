@@ -6,7 +6,7 @@ The project's scientific priority is to distinguish restoration of pigment in an
 
 > **Research software only.** It does not diagnose, prescribe, recommend self-medication, or establish that any compound reverses grey hair. Automated annotations are search aids, not validated biological conclusions.
 
-## What v0.3 does
+## What v0.4 does
 
 - Retrieves bibliographic records and abstracts from PubMed (NCBI E-utilities).
 - Retrieves PMID-linked records from Europe PMC (REST API).
@@ -79,7 +79,7 @@ Optional NCBI environment variables: `NCBI_EMAIL` and `NCBI_API_KEY`. Never comm
 
 ## Current limitations and next milestones
 
-v0.3 is a data-ingestion, molecular identifier-mapping and discovery-annotation foundation, not an autonomous AI scientist. It does not yet extract claims from full text, perform systematic risk-of-bias assessment, analyze GEO expression matrices, infer causal networks, or validate compound effects. Those should be added in later versions with provenance and human review.
+v0.4 is still a data-ingestion and discovery foundation, not an autonomous AI scientist. It downloads processed GEO matrices and extracts sample metadata, but does not yet normalize probe IDs, verify phenotype groups, perform differential-expression statistics, extract full-text claims, assess risk of bias, infer causal networks, or validate compound effects. Those steps require provenance, suitable study design and human review.
 
 Planned sequence:
 - v0.3: harmonized cross-source dataset, gene/protein normalization and GEO/UniProt/Reactome connectors.

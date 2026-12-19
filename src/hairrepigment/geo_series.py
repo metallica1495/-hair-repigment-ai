@@ -81,7 +81,7 @@ def inspect_series_matrix(path: str | Path, accession: str | None = None) -> dic
                 fields = next(csv.reader([line], delimiter="\t", quotechar='"'), [])
                 if fields:
                     key = fields[0].removeprefix("!Sample_")
-                    sample_fields[key] = fields[1:]
+                    field_key = key\n                suffix = 2\n                while field_key in sample_fields:\n                    field_key = f"{key}_{suffix}"\n                    suffix += 1\n                sample_fields[field_key] = fields[1:]
 
     sample_ids = sample_fields.get("geo_accession", [])
     n_samples = len(sample_ids)

@@ -1,0 +1,9 @@
+{
+  "retmax_per_query": 100,
+  "queries": [
+    "(hair follicle[All Fields]) AND (melanocyte[All Fields] OR pigmentation[All Fields])",
+    "(gray hair[All Fields] OR grey hair[All Fields] OR hair graying[All Fields] OR hair greying[All Fields])",
+    "(hair follicle[All Fields]) AND (MITF[All Fields] OR TYR[All Fields] OR KITLG[All Fields])",
+    "(melanocyte stem cell[All Fields]) AND (skin[All Fields] OR hair[All Fields])"
+  ]
+}

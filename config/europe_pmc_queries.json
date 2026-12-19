@@ -1,0 +1,10 @@
+{
+  "max_records_per_query": 1000,
+  "queries": [
+    "TITLE_ABS:(hair AND (greying OR graying OR grey OR gray) AND (repigmentation OR pigmentation OR melanocyte))",
+    "TITLE_ABS:(hair AND (repigmentation OR re-pigmentation OR pigment restoration))",
+    "TITLE_ABS:(hair AND (melanocyte stem cell OR melanogenesis OR melanin) AND follicle)",
+    "TITLE_ABS:(hair AND (oxidative stress OR reactive oxygen species OR senescence) AND pigment)",
+    "TITLE_ABS:(hair AND (MITF OR TYR OR TYRP1 OR KITLG OR WNT) AND pigment)"
+  ]
+}

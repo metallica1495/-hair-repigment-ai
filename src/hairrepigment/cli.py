@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from .config import load_query_config
 from .pubmed import PubMedClient
+from .europe_pmc import EuropePMCClient
 from .annotate import annotate_paper
 from .evidence import validate_evidence, rank_targets
 from .reporting import write_json, write_markdown
@@ -29,12 +30,41 @@ def collect(args):
                 "papers": [p.to_dict() for p in papers]}, out / "papers.json")
     print(f"Saved {len(papers)} papers to {out / 'papers.json'}")
 
+def collect_europepmc(args):
+    cfg = _read_json(args.config)
+    client = EuropePMCClient()
+    records = []
+    for query in cfg["queries"]:
+        found = client.search(query, max_records=cfg.get("max_records_per_query", 1000))
+        print(f"{len(found):>4} PMID records: {query}")
+        records.extend(found)
+    unique = {}
+    for paper in records:
+        unique.setdefault(paper.pmid, paper)
+    papers = list(unique.values())
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    write_json({"metadata": {"retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+                             "source": "Europe PMC REST API",
+                             "query_count": len(cfg["queries"]),
+                             "note": "Only records with PMID are retained for traceable evidence linking"},
+                "papers": [p.to_dict() for p in papers]}, out / "papers.json")
+    print(f"Saved {len(papers)} unique PMID records to {out / 'papers.json'}")
+
 def annotate(args):
     source = _read_json(args.input)
     result = {"metadata": source.get("metadata", {}),
               "papers": [annotate_paper(p) for p in source.get("papers", [])]}
     write_json(result, args.out)
     print(f"Annotated {len(result['papers'])} records -> {args.out}")
+
+def init_evidence(args):
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists() and not args.force:
+        raise FileExistsError(f"{out} already exists; use --force to replace it.")
+    write_json([], out)
+    print(f"Created an empty evidence ledger at {out}. Add only human-verified claims.")
 
 def analyze(args):
     paper_data, evidence_data = _read_json(args.papers), _read_json(args.evidence)
@@ -44,7 +74,8 @@ def analyze(args):
     result = {"generated_at_utc": datetime.now(timezone.utc).isoformat(),
               "paper_count": len(papers), "ranked_targets": rank_targets(entries),
               "scoring": {"human": 5, "animal": 3, "in_vitro": 2,
-                          "in_silico": 1, "review": 1, "unknown": 0}}
+                          "in_silico": 1, "review": 1, "unknown": 0},
+              "scoring_warning": "Exploratory heuristic only; not adjusted for study quality or replication."}
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     write_json(result, out / "analysis.json")
@@ -53,17 +84,25 @@ def analyze(args):
 
 def main():
     parser = argparse.ArgumentParser(prog="hairrepigment",
-        description="Evidence-first hair greying literature research toolkit")
+        description="Evidence-first hair greying and repigmentation literature toolkit")
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("collect", help="Search PubMed and retrieve abstracts")
     p.add_argument("--config", default="config/queries.json")
     p.add_argument("--out", default="data/raw")
     p.set_defaults(func=collect)
-    p = sub.add_parser("annotate", help="Add keyword discovery tags")
+    p = sub.add_parser("collect-europepmc", help="Search Europe PMC and retrieve PMID-linked records")
+    p.add_argument("--config", default="config/europe_pmc_queries.json")
+    p.add_argument("--out", default="data/europepmc")
+    p.set_defaults(func=collect_europepmc)
+    p = sub.add_parser("annotate", help="Add gene, pathway, phenotype and keyword discovery tags")
     p.add_argument("--input", default="data/raw/papers.json")
     p.add_argument("--out", default="data/processed/annotated.json")
     p.set_defaults(func=annotate)
-    p = sub.add_parser("analyze", help="Validate curated evidence and rank targets")
+    p = sub.add_parser("init-evidence", help="Create an empty human-curated evidence ledger")
+    p.add_argument("--out", default="data/processed/evidence.json")
+    p.add_argument("--force", action="store_true")
+    p.set_defaults(func=init_evidence)
+    p = sub.add_parser("analyze", help="Validate curated evidence and rank research targets")
     p.add_argument("--papers", default="data/raw/papers.json")
     p.add_argument("--evidence", default="data/processed/evidence.json")
     p.add_argument("--out", default="reports")

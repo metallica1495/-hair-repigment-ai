@@ -12,6 +12,7 @@ from .reporting import write_json, write_markdown
 from .geo import GEOClient
 from .geo_series import GEOSeriesMatrixClient, inspect_series_matrix, matrix_url
 from .geo_groups import create_group_template, validate_group_manifest
+from .geo_analysis import prepare_analysis
 from .uniprot import UniProtClient
 from .reactome import ReactomeClient
 import os
@@ -98,6 +99,13 @@ def fetch_geo_matrix(args):
         "datasets": datasets
     }, out / "series_matrix_manifest.json")
     print(f"Saved matrix manifest to {out / 'series_matrix_manifest.json'}")
+
+
+def prepare_geo_analysis(args):
+    result = prepare_analysis(args.matrix, args.groups, args.out)
+    print(f"Prepared {result['feature_count']} features across {result['sample_count']} samples.")
+    print(f"Matrix assessment: {result['matrix_assessment']['matrix_type']} ({result['matrix_assessment']['confidence']} confidence)")
+    print(f"Files written to {args.out}. Analysis has NOT been run.")
 
 
 def init_geo_groups(args):
@@ -210,6 +218,11 @@ def main():
     p.add_argument("--accessions", nargs="+", required=True)
     p.add_argument("--out", default="data/geo/matrices")
     p.set_defaults(func=fetch_geo_matrix)
+    p = sub.add_parser("prepare-geo-analysis", help="Export validated GEO matrix and limma starter workflow")
+    p.add_argument("--matrix", required=True, help="Downloaded GEO Series Matrix .txt or .txt.gz")
+    p.add_argument("--groups", default="data/geo/sample_groups.json")
+    p.add_argument("--out", default="data/geo/analysis")
+    p.set_defaults(func=prepare_geo_analysis)
     p = sub.add_parser("init-geo-groups", help="Create a blank manual sample-group template")
     p.add_argument("--manifest", default="data/geo/matrices/series_matrix_manifest.json")
     p.add_argument("--accession", required=True)

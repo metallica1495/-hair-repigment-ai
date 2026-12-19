@@ -1,6 +1,6 @@
 # HairRepigment AI
 
-**Version 0.2.0 — an evidence-first open-source research toolkit for hair greying biology and potential repigmentation.**
+**Version 0.3.0 — an evidence-first open-source research toolkit for hair greying biology and potential repigmentation.**
 
 The project's scientific priority is to distinguish restoration of pigment in an already-grey follicle from prevention/delay of future greying and from general melanocyte biology. These are different endpoints and must not be conflated.
 
@@ -9,7 +9,7 @@ The project's scientific priority is to distinguish restoration of pigment in an
 ## What v0.2 does
 
 - Retrieves bibliographic records and abstracts from PubMed (NCBI E-utilities).
-- Retrieves PMID-linked records from Europe PMC (REST API).
+- Retrieves PMID-linked records from Europe PMC (REST API).\n- Searches NCBI GEO DataSets and retrieves series/platform/sample metadata (metadata discovery only in this release).\n- Maps candidate human genes to UniProtKB accessions and associated Reactome pathways.
 - Deduplicates within each source by PMID.
 - Tags literature with candidate gene/protein mentions (including MITF, TYR, TYRP1, DCT, KIT, KITLG, WNT/β-catenin, EDN1/EDNRB, BCL2, MC1R, IRF4, SOX10, PAX3, TP53 and NRF2/NFE2L2).
 - Tags candidate pathways including melanogenesis, melanocyte stem-cell maintenance, WNT/β-catenin, KIT/KITLG, oxidative stress, senescence/DNA damage, follicular niche and retinoid signaling.
@@ -27,6 +27,18 @@ Open [Google Colab](https://colab.research.google.com/) in your Android browser,
 !git clone https://github.com/metallica1495/-hair-repigment-ai.git
 %cd /content/-hair-repigment-ai
 %pip install -e ".[dev]"
+```
+
+Collect both literature sources and search GEO:
+
+```python
+!hairrepigment collect-geo
+```
+
+Map the candidate gene panel to standardized UniProt proteins and Reactome pathways:
+
+```python
+!hairrepigment map-targets
 ```
 
 Collect both literature sources:
@@ -75,7 +87,7 @@ Optional NCBI environment variables: `NCBI_EMAIL` and `NCBI_API_KEY`. Never comm
 
 ## Current limitations and next milestones
 
-v0.2 is a data-ingestion and discovery-annotation foundation, not an autonomous AI scientist. It does not yet extract claims from full text, perform systematic risk-of-bias assessment, analyze GEO expression matrices, infer causal networks, or validate compound effects. Those should be added in later versions with provenance and human review.
+v0.3 is a data-ingestion, molecular identifier-mapping and discovery-annotation foundation, not an autonomous AI scientist. It does not yet extract claims from full text, perform systematic risk-of-bias assessment, analyze GEO expression matrices, infer causal networks, or validate compound effects. Those should be added in later versions with provenance and human review.
 
 Planned sequence:
 - v0.3: harmonized cross-source dataset, gene/protein normalization and GEO/UniProt/Reactome connectors.

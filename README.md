@@ -6,7 +6,7 @@ The project's scientific priority is to distinguish restoration of pigment in an
 
 > **Research software only.** It does not diagnose, prescribe, recommend self-medication, or establish that any compound reverses grey hair. Automated annotations are search aids, not validated biological conclusions.
 
-## What v0.2 does
+## What v0.3 does
 
 - Retrieves bibliographic records and abstracts from PubMed (NCBI E-utilities).
 - Retrieves PMID-linked records from Europe PMC (REST API).\n- Searches NCBI GEO DataSets and retrieves series/platform/sample metadata (metadata discovery only in this release).\n- Maps candidate human genes to UniProtKB accessions and associated Reactome pathways.

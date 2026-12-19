@@ -1,77 +1,90 @@
 # HairRepigment AI
 
-**An evidence-first, open-source research toolkit for studying hair greying and potential hair repigmentation strategies.**
+**Version 0.2.0 — an evidence-first open-source research toolkit for hair greying biology and potential repigmentation.**
 
-HairRepigment AI searches PubMed, retrieves abstracts and metadata, applies transparent keyword discovery tags, validates a human-curated evidence ledger, ranks candidate research targets using an explicit heuristic, and generates Markdown/JSON reports.
+The project's scientific priority is to distinguish restoration of pigment in an already-grey follicle from prevention/delay of future greying and from general melanocyte biology. These are different endpoints and must not be conflated.
 
-> **Research software, not a medical product.** It does not diagnose, prescribe, recommend self-medication, or prove that any intervention reverses grey hair. Association is not causation, and preclinical findings do not establish clinical efficacy.
+> **Research software only.** It does not diagnose, prescribe, recommend self-medication, or establish that any compound reverses grey hair. Automated annotations are search aids, not validated biological conclusions.
 
-## Current scope
+## What v0.2 does
 
-- PubMed E-utilities collection with conservative rate limiting and retry handling.
-- Deduplicated PMID records with title, abstract, journal, year, DOI and source URL.
-- Discovery tags for melanocyte stem cells, melanogenesis, oxidative stress, DNA damage/senescence, genetics, signaling, inflammation and follicle niche.
-- Human-curated evidence ledger; every entry must reference a PMID collected in the dataset.
-- Explainable ranking that separates supporting, contradicting and contextual evidence.
-- Reproducible JSON and Markdown reports.
+- Retrieves bibliographic records and abstracts from PubMed (NCBI E-utilities).
+- Retrieves PMID-linked records from Europe PMC (REST API).
+- Deduplicates within each source by PMID.
+- Tags literature with candidate gene/protein mentions (including MITF, TYR, TYRP1, DCT, KIT, KITLG, WNT/β-catenin, EDN1/EDNRB, BCL2, MC1R, IRF4, SOX10, PAX3, TP53 and NRF2/NFE2L2).
+- Tags candidate pathways including melanogenesis, melanocyte stem-cell maintenance, WNT/β-catenin, KIT/KITLG, oxidative stress, senescence/DNA damage, follicular niche and retinoid signaling.
+- Separates papers with explicit repigmentation language from prevention/association and general follicular-pigmentation mechanisms.
+- Creates an empty evidence ledger for human curation and validates PMID links before ranking.
+- Produces reproducible JSON and Markdown reports.
 
-Keyword tagging is a discovery aid, not a scientific conclusion. Scores are prioritization heuristics, not a meta-analysis or clinical recommendation.
+**Important limitation:** gene and pathway matches are based on text matching. A mention does not establish that a gene is causal, active, druggable, or therapeutically useful. The phenotype classifier is conservative but can miss papers and produce false positives. Inspect the original abstract/article.
 
-## Quick start
+## Quick start (Android / Google Colab)
+
+Open [Google Colab](https://colab.research.google.com/) in your Android browser, create a notebook, then run:
+
+```python
+!git clone https://github.com/metallica1495/-hair-repigment-ai.git
+%cd /content/-hair-repigment-ai
+%pip install -e ".[dev]"
+```
+
+Collect both literature sources:
+
+```python
+!hairrepigment collect
+!hairrepigment collect-europepmc
+```
+
+Annotate either corpus (repeat for the second source):
+
+```python
+!hairrepigment annotate --input data/raw/papers.json --out data/processed/pubmed_annotated.json
+!hairrepigment annotate --input data/europepmc/papers.json --out data/processed/europepmc_annotated.json
+```
+
+Initialize a ledger and run the report after adding verified evidence:
+
+```python
+!hairrepigment init-evidence
+!hairrepigment analyze --papers data/raw/papers.json --evidence data/processed/evidence.json --out reports
+```
+
+The ledger starts empty by design. Add entries only after checking the cited source. Each entry should include target, claim, PMID, direction, evidence level and phenotype focus. The JSON Schema is in `schemas/evidence.schema.json`.
+
+## Local installation
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 # Windows: .venv\\Scripts\\activate
 pip install -e ".[dev]"
-
-# Optional: set NCBI_EMAIL and NCBI_API_KEY environment variables.
-hairrepigment collect --config config/queries.json --out data/raw
-hairrepigment annotate --input data/raw/papers.json --out data/processed/annotated.json
-```
-
-Create `data/processed/evidence.json` using this structure (the PMID below is illustrative; replace it with a verified PMID from your collected dataset):
-
-```json
-[
-  {
-    "target": "MITF",
-    "claim": "A specific, verifiable claim supported or contradicted by the cited article",
-    "pmid": "REPLACE_WITH_COLLECTED_PMID",
-    "direction": "supports",
-    "evidence_level": "in_vitro",
-    "note": "Summarize the relevant result and limitations."
-  }
-]
-```
-
-Allowed directions: `supports`, `contradicts`, `context`. Evidence levels: `human`, `animal`, `in_vitro`, `in_silico`, `review`, `unknown`.
-
-Run analysis:
-
-```bash
-hairrepigment analyze --papers data/raw/papers.json --evidence data/processed/evidence.json --out reports
-```
-
-Outputs: `reports/analysis.json` and `reports/report.md`.
-
-## Scoring heuristic
-
-Human +5; animal +3; in-vitro +2; in-silico +1; review +1; unknown +0. Contradictory evidence subtracts the same weight; contextual evidence is reported but not scored. This does not account for study quality, sample size, effect size, replication, publication bias, or overlapping cohorts.
-
-## Development
-
-```bash
-pip install -e ".[dev]"
 pytest
 ```
 
-## Research principles
+Optional NCBI environment variables: `NCBI_EMAIL` and `NCBI_API_KEY`. Never commit API keys.
 
-Distinguish association, mechanism, causation and clinical efficacy. Keep every scientific claim traceable to a PMID, DOI or stable dataset. Treat AI-generated extraction as provisional and require human verification. Do not commit patient data, API keys or copyrighted full-text PDFs.
+## Scientific interpretation rules
 
-The project deliberately stops at computational literature analysis: no automated wet-lab execution, synthesis, procurement or clinical decisions. Future experimental work requires qualified institutional oversight, ethics/biosafety review as applicable, and explicit human approval.
+1. **Repigmentation ≠ prevention.** A study that delays greying does not show that established grey hair regains pigment.
+2. **Mechanism ≠ efficacy.** Increased MITF/TYR expression in cultured cells is not evidence of human follicle repigmentation.
+3. **Cell reservoir matters.** A dormant but viable melanocyte stem-cell pool differs biologically from a depleted or irreversibly damaged pool.
+4. **Evidence levels remain distinct.** Human observational data, animal models, in-vitro experiments, computational predictions and reviews are not interchangeable.
+5. **Contradictions must remain visible.** Do not suppress negative or null findings to improve a target's rank.
+6. **Compound-target binding is not a hair outcome.** Future compound mapping must independently assess target engagement, follicular exposure, melanocyte-specific evidence, safety and actual repigmentation endpoints.
+
+## Current limitations and next milestones
+
+v0.2 is a data-ingestion and discovery-annotation foundation, not an autonomous AI scientist. It does not yet extract claims from full text, perform systematic risk-of-bias assessment, analyze GEO expression matrices, infer causal networks, or validate compound effects. Those should be added in later versions with provenance and human review.
+
+Planned sequence:
+- v0.3: harmonized cross-source dataset, gene/protein normalization and GEO/UniProt/Reactome connectors.
+- v0.4: evidence-claim extraction with exact source passages and human verification.
+- v0.5: target-compound mapping using ChEMBL/BindingDB/Open Targets, with separate pharmacology and hair-phenotype evidence.
+- v0.6: transparent evidence synthesis, contradiction analysis and hypothesis generation.
+
+No automated wet-lab execution, synthesis, procurement or clinical decisions are included. Any experimental or clinical progression requires qualified human oversight and appropriate ethics/safety review.
 
 ## License
 
-MIT. Retrieved bibliographic records remain subject to applicable source and publisher terms.
+MIT. Retrieved bibliographic metadata and abstracts remain subject to the applicable source and publisher terms.

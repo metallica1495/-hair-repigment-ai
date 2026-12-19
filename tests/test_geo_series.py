@@ -23,6 +23,7 @@ def test_inspect_matrix_extracts_sample_metadata_without_group_guessing(tmp_path
         '!Sample_geo_accession\t"GSM1"\t"GSM2"\n'
         '!Sample_title\t"Pigmented follicle"\t"White follicle"\n'
         '!Sample_characteristics_ch1\t"tissue: follicle"\t"tissue: follicle"\n'
+        '!Sample_characteristics_ch1\t"phenotype: pigmented"\t"phenotype: white"\n'
         '!series_matrix_table_begin\n'
         '"ID_REF"\t"GSM1"\t"GSM2"\n'
         '"probe1"\t"5.2"\t"3.1"\n'
@@ -37,6 +38,7 @@ def test_inspect_matrix_extracts_sample_metadata_without_group_guessing(tmp_path
     assert result["probe_or_feature_rows"] == 2
     assert result["expression_sample_columns"] == 2
     assert result["samples"][1]["title"] == "White follicle"
+    assert result["samples"][1]["characteristics_ch1_2"] == "phenotype: white"
     assert result["phenotype_labels_inferred"] is False
 
 

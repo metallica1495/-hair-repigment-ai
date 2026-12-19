@@ -9,7 +9,7 @@ from .annotate import annotate_paper
 from .evidence import validate_evidence, rank_targets
 from .dataset import merge_paper_sets
 from .reporting import write_json, write_markdown
-from .geo import GEOClient
+from .geo import GEOClient\nfrom .geo_series import GEOSeriesMatrixClient, inspect_series_matrix
 from .uniprot import UniProtClient
 from .reactome import ReactomeClient
 import os
@@ -157,7 +157,7 @@ def main():
     p.add_argument("--config", default="config/geo_queries.json")
     p.add_argument("--out", default="data/geo/datasets.json")
     p.set_defaults(func=collect_geo)
-    p = sub.add_parser("map-targets", help="Map candidate genes to UniProt proteins and Reactome pathways")
+    p = sub.add_parser("fetch-geo-matrix", help="Download processed GEO Series Matrix files and inspect sample metadata")\n    p.add_argument("--accessions", nargs="+", required=True)\n    p.add_argument("--out", default="data/geo/matrices")\n    p.set_defaults(func=fetch_geo_matrix)\n    p = sub.add_parser("map-targets", help="Map candidate genes to UniProt proteins and Reactome pathways")
     p.add_argument("--config", default="config/target_genes.json")
     p.add_argument("--out", default="data/molecular/target_pathways.json")
     p.set_defaults(func=map_targets)

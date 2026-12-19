@@ -9,6 +9,10 @@ from .annotate import annotate_paper
 from .evidence import validate_evidence, rank_targets
 from .dataset import merge_paper_sets
 from .reporting import write_json, write_markdown
+from .geo import GEOClient
+from .uniprot import UniProtClient
+from .reactome import ReactomeClient
+import os
 
 def _read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -51,6 +55,48 @@ def collect_europepmc(args):
                              "note": "Only records with PMID are retained for traceable evidence linking"},
                 "papers": [p.to_dict() for p in papers]}, out / "papers.json")
     print(f"Saved {len(papers)} unique PMID records to {out / 'papers.json'}")
+
+def collect_geo(args):
+    cfg = _read_json(args.config)
+    client = GEOClient(email=os.getenv("NCBI_EMAIL"), api_key=os.getenv("NCBI_API_KEY"))
+    all_records = {}
+    for query in cfg["queries"]:
+        ids = client.search(query, retmax=cfg.get("retmax_per_query", 100))
+        records = client.summaries(ids)
+        print(f"{len(records):>4} GEO records: {query}")
+        for record in records:
+            all_records.setdefault(record["uid"], record)
+    result = {"metadata": {"retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+                           "source": "NCBI GEO DataSets via E-utilities",
+                           "query_count": len(cfg["queries"]),
+                           "note": "Metadata discovery only; expression matrices are not downloaded or analyzed."},
+              "datasets": list(all_records.values())}
+    write_json(result, args.out)
+    print(f"Saved {len(all_records)} unique GEO dataset records to {args.out}")
+
+def map_targets(args):
+    cfg = _read_json(args.config)
+    uniprot, reactome = UniProtClient(), ReactomeClient()
+    output = []
+    for symbol in dict.fromkeys(cfg["genes"]):
+        proteins = uniprot.map_gene(symbol, organism_id=cfg.get("organism_id", 9606))
+        mapped = []
+        for protein in proteins:
+            accession = protein.get("accession")
+            pathways = reactome.pathways_for_uniprot(
+                accession, species=cfg.get("species", "Homo sapiens")) if accession else []
+            mapped.append({**protein, "reactome_pathways": pathways})
+        output.append({"gene_symbol_query": symbol, "organism": cfg.get("species", "Homo sapiens"),
+                       "uniprot_matches": mapped,
+                       "mapping_status": "mapped" if mapped else "no_match"})
+        print(f"{symbol}: {len(mapped)} UniProt matches")
+    result = {"metadata": {"retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+                           "source": ["UniProtKB REST API", "Reactome Content Service"],
+                           "organism": cfg.get("species", "Homo sapiens"),
+                           "note": "Identifier/pathway mapping is not causal evidence or proof of repigmentation."},
+              "targets": output}
+    write_json(result, args.out)
+    print(f"Saved target mappings to {args.out}")
 
 def merge(args):
     datasets = []
@@ -107,6 +153,14 @@ def main():
     p.add_argument("--config", default="config/europe_pmc_queries.json")
     p.add_argument("--out", default="data/europepmc")
     p.set_defaults(func=collect_europepmc)
+    p = sub.add_parser("collect-geo", help="Search GEO DataSets and retrieve dataset metadata")
+    p.add_argument("--config", default="config/geo_queries.json")
+    p.add_argument("--out", default="data/geo/datasets.json")
+    p.set_defaults(func=collect_geo)
+    p = sub.add_parser("map-targets", help="Map candidate genes to UniProt proteins and Reactome pathways")
+    p.add_argument("--config", default="config/target_genes.json")
+    p.add_argument("--out", default="data/molecular/target_pathways.json")
+    p.set_defaults(func=map_targets)
     p = sub.add_parser("merge", help="Merge literature datasets and deduplicate by PMID")
     p.add_argument("--inputs", nargs="+", required=True)
     p.add_argument("--out", default="data/merged/papers.json")

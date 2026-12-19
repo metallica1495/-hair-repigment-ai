@@ -11,6 +11,7 @@ from .dataset import merge_paper_sets
 from .reporting import write_json, write_markdown
 from .geo import GEOClient
 from .geo_series import GEOSeriesMatrixClient, inspect_series_matrix, matrix_url
+from .geo_groups import create_group_template, validate_group_manifest
 from .uniprot import UniProtClient
 from .reactome import ReactomeClient
 import os
@@ -97,6 +98,30 @@ def fetch_geo_matrix(args):
         "datasets": datasets
     }, out / "series_matrix_manifest.json")
     print(f"Saved matrix manifest to {out / 'series_matrix_manifest.json'}")
+
+
+def init_geo_groups(args):
+    template = create_group_template(args.manifest, args.accession, args.out)
+    print(f"Created blank human-review template for {args.accession}: {args.out}")
+    print(f"Samples requiring manual classification: {len(template['samples'])}")
+
+
+def validate_geo_groups(args):
+    manifest = _read_json(args.manifest)
+    geo_manifest = _read_json(args.geo_manifest)
+    accession = manifest.get("metadata", {}).get("accession", "")
+    dataset = next((item for item in geo_manifest.get("datasets", [])
+                    if item.get("accession", "").upper() == accession.upper()), None)
+    if dataset is None:
+        raise ValueError(f"{accession} not found in GEO matrix manifest")
+    expected = [sample.get("geo_accession", "") for sample in dataset.get("samples", [])]
+    errors = validate_group_manifest(manifest, expected)
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}")
+        raise SystemExit(2)
+    print(f"Validated {len(expected)} manually assigned samples for {accession}.")
+
 
 def map_targets(args):
     cfg = _read_json(args.config)
@@ -185,6 +210,15 @@ def main():
     p.add_argument("--accessions", nargs="+", required=True)
     p.add_argument("--out", default="data/geo/matrices")
     p.set_defaults(func=fetch_geo_matrix)
+    p = sub.add_parser("init-geo-groups", help="Create a blank manual sample-group template")
+    p.add_argument("--manifest", default="data/geo/matrices/series_matrix_manifest.json")
+    p.add_argument("--accession", required=True)
+    p.add_argument("--out", default="data/geo/sample_groups.json")
+    p.set_defaults(func=init_geo_groups)
+    p = sub.add_parser("validate-geo-groups", help="Validate manually reviewed GEO sample groups")
+    p.add_argument("--manifest", default="data/geo/sample_groups.json")
+    p.add_argument("--geo-manifest", default="data/geo/matrices/series_matrix_manifest.json")
+    p.set_defaults(func=validate_geo_groups)
     p = sub.add_parser("map-targets", help="Map candidate genes to UniProt proteins and Reactome pathways")
     p.add_argument("--config", default="config/target_genes.json")
     p.add_argument("--out", default="data/molecular/target_pathways.json")

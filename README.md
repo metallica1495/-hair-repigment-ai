@@ -1,6 +1,6 @@
 # HairRepigment AI
 
-**Version 0.3.0 — an evidence-first open-source research toolkit for hair greying biology and potential repigmentation.**
+**Version 0.4.0 — an evidence-first open-source research toolkit for hair greying biology and potential repigmentation.**
 
 The project's scientific priority is to distinguish restoration of pigment in an already-grey follicle from prevention/delay of future greying and from general melanocyte biology. These are different endpoints and must not be conflated.
 
@@ -10,7 +10,7 @@ The project's scientific priority is to distinguish restoration of pigment in an
 
 - Retrieves bibliographic records and abstracts from PubMed (NCBI E-utilities).
 - Retrieves PMID-linked records from Europe PMC (REST API).
-- Searches NCBI GEO DataSets and retrieves series/platform/sample metadata (metadata discovery only in this release).
+- Searches NCBI GEO DataSets and downloads processed GEO Series Matrix files for selected GSE accessions.\n- Extracts per-sample submitter metadata and matrix dimensions while explicitly refusing to infer gray/pigmented/control labels.
 - Maps candidate human genes to UniProtKB accessions and associated Reactome pathways.
 - Deduplicates within each source by PMID.
 - Tags literature with candidate gene/protein mentions (including MITF, TYR, TYRP1, DCT, KIT, KITLG, WNT/β-catenin, EDN1/EDNRB, BCL2, MC1R, IRF4, SOX10, PAX3, TP53 and NRF2/NFE2L2).
@@ -19,7 +19,7 @@ The project's scientific priority is to distinguish restoration of pigment in an
 - Creates an empty evidence ledger for human curation and validates PMID links before ranking.
 - Produces reproducible JSON and Markdown reports.
 
-**Important limitation:** gene and pathway matches are based on text matching. A mention does not establish that a gene is causal, active, druggable, or therapeutically useful. The phenotype classifier is conservative but can miss papers and produce false positives. Inspect the original abstract/article.
+**Important limitation:** GEO ingestion currently preserves the processed matrix file and extracts sample metadata; it does not yet perform differential expression, probe-to-gene normalization, or statistical group comparisons. Group labels must be manually verified from the original GEO record/publication. Gene and pathway matches are based on text matching. A mention does not establish that a gene is causal, active, druggable, or therapeutically useful. The phenotype classifier is conservative but can miss papers and produce false positives. Inspect the original abstract/article.
 
 ## Quick start (Android / Google Colab)
 

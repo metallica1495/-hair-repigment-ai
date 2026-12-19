@@ -1,0 +1,10 @@
+{
+  "organism_id": 9606,
+  "species": "Homo sapiens",
+  "genes": [
+    "MITF", "TYR", "TYRP1", "DCT", "KIT", "KITLG", "CTNNB1",
+    "EDN1", "EDNRB", "BCL2", "MC1R", "IRF4", "SOX10", "PAX3",
+    "TP53", "NFE2L2", "MITF", "LEF1", "WNT10A", "FGF2", "FGF7",
+    "NOTCH1", "NOTCH2", "AXIN2", "GSK3B"
+  ]
+}

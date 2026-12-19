@@ -2,18 +2,63 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "HairRepigment AI evidence ledger entry",
   "type": "object",
-  "required": ["target", "claim", "pmid", "direction", "evidence_level", "phenotype_focus"],
+  "required": [
+    "target",
+    "claim",
+    "pmid",
+    "direction",
+    "evidence_level"
+  ],
   "properties": {
-    "target": {"type": "string", "minLength": 1},
-    "claim": {"type": "string", "minLength": 20},
-    "pmid": {"type": "string", "minLength": 1},
-    "direction": {"enum": ["supports", "contradicts", "context"]},
-    "evidence_level": {"enum": ["human", "animal", "in_vitro", "in_silico", "review", "unknown"]},
-    "phenotype_focus": {"enum": ["repigmentation", "prevention", "mechanism", "unclear"]},
-    "model_or_population": {"type": "string"},
-    "outcome": {"type": "string"},
-    "limitations": {"type": "string"},
-    "note": {"type": "string"}
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 20
+    },
+    "pmid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "direction": {
+      "enum": [
+        "supports",
+        "contradicts",
+        "context"
+      ]
+    },
+    "evidence_level": {
+      "enum": [
+        "human",
+        "animal",
+        "in_vitro",
+        "in_silico",
+        "review",
+        "unknown"
+      ]
+    },
+    "phenotype_focus": {
+      "enum": [
+        "repigmentation",
+        "prevention",
+        "mechanism",
+        "unclear"
+      ]
+    },
+    "model_or_population": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "limitations": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    }
   },
   "additionalProperties": false
 }

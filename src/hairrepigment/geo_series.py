@@ -64,7 +64,8 @@ def inspect_series_matrix(path: str | Path, accession: str | None = None) -> dic
     expression_columns: int | None = None
     with opener(p, "rt", encoding="utf-8", errors="replace", newline="") as handle:
         for line in handle:
-            line = line.rstrip("\r\n")
+            line = line.rstrip("\r
+")
             if line == "!series_matrix_table_begin":
                 table_started = True
                 reader = csv.reader(handle, delimiter="\t", quotechar='"')
@@ -81,7 +82,12 @@ def inspect_series_matrix(path: str | Path, accession: str | None = None) -> dic
                 fields = next(csv.reader([line], delimiter="\t", quotechar='"'), [])
                 if fields:
                     key = fields[0].removeprefix("!Sample_")
-                    field_key = key\n                suffix = 2\n                while field_key in sample_fields:\n                    field_key = f"{key}_{suffix}"\n                    suffix += 1\n                sample_fields[field_key] = fields[1:]
+                    field_key = key
+                suffix = 2
+                while field_key in sample_fields:
+                    field_key = f"{key}_{suffix}"
+                    suffix += 1
+                sample_fields[field_key] = fields[1:]
 
     sample_ids = sample_fields.get("geo_accession", [])
     n_samples = len(sample_ids)

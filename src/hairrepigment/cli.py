@@ -9,7 +9,8 @@ from .annotate import annotate_paper
 from .evidence import validate_evidence, rank_targets
 from .dataset import merge_paper_sets
 from .reporting import write_json, write_markdown
-from .geo import GEOClient\nfrom .geo_series import GEOSeriesMatrixClient, inspect_series_matrix, matrix_url
+from .geo import GEOClient
+from .geo_series import GEOSeriesMatrixClient, inspect_series_matrix, matrix_url
 from .uniprot import UniProtClient
 from .reactome import ReactomeClient
 import os
@@ -73,6 +74,29 @@ def collect_geo(args):
               "datasets": list(all_records.values())}
     write_json(result, args.out)
     print(f"Saved {len(all_records)} unique GEO dataset records to {args.out}")
+
+def fetch_geo_matrix(args):
+    client = GEOSeriesMatrixClient()
+    datasets = []
+    for accession in args.accessions:
+        path = client.download(accession, args.out)
+        metadata = inspect_series_matrix(path, accession=accession)
+        metadata["downloaded_path"] = str(path)
+        metadata["download_url"] = matrix_url(accession)
+        datasets.append(metadata)
+        print(f"{accession}: {metadata['sample_count']} samples, "
+              f"{metadata['probe_or_feature_rows']} matrix rows -> {path}")
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    write_json({
+        "metadata": {
+            "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+            "source": "NCBI GEO Series Matrix",
+            "note": "Submitter metadata only; no phenotype groups are inferred."
+        },
+        "datasets": datasets
+    }, out / "series_matrix_manifest.json")
+    print(f"Saved matrix manifest to {out / 'series_matrix_manifest.json'}")
 
 def map_targets(args):
     cfg = _read_json(args.config)
@@ -157,7 +181,11 @@ def main():
     p.add_argument("--config", default="config/geo_queries.json")
     p.add_argument("--out", default="data/geo/datasets.json")
     p.set_defaults(func=collect_geo)
-    p = sub.add_parser("fetch-geo-matrix", help="Download processed GEO Series Matrix files and inspect sample metadata")\n    p.add_argument("--accessions", nargs="+", required=True)\n    p.add_argument("--out", default="data/geo/matrices")\n    p.set_defaults(func=fetch_geo_matrix)\n    p = sub.add_parser("map-targets", help="Map candidate genes to UniProt proteins and Reactome pathways")
+    p = sub.add_parser("fetch-geo-matrix", help="Download processed GEO Series Matrix files and inspect sample metadata")
+    p.add_argument("--accessions", nargs="+", required=True)
+    p.add_argument("--out", default="data/geo/matrices")
+    p.set_defaults(func=fetch_geo_matrix)
+    p = sub.add_parser("map-targets", help="Map candidate genes to UniProt proteins and Reactome pathways")
     p.add_argument("--config", default="config/target_genes.json")
     p.add_argument("--out", default="data/molecular/target_pathways.json")
     p.set_defaults(func=map_targets)

@@ -60,7 +60,17 @@ Initialize a ledger and run the report after adding verified evidence:
 
 The ledger starts empty by design. Add entries only after checking the cited source. Each entry should include target, claim, PMID, direction, evidence level and phenotype focus. The JSON Schema is in `schemas/evidence.schema.json`.
 
-Run the GEO preparation after downloading a matrix and completing the human-reviewed sample manifest:\n\n```bash\n\nhairrepigment prepare-geo-analysis --matrix data/geo/matrices/GSE12345_series_matrix.txt.gz --groups data/geo/sample_groups.json --out data/geo/analysis\n\n```\n\nThe command creates `expression.tsv`, `groups.tsv`, `analysis_manifest.json`, and `run_limma.R`. In Colab, install R and Bioconductor limma, obtain the correct GPL annotation TSV with `ID` and `Gene Symbol` columns, then run `Rscript run_limma.R platform_annotation.tsv` from the output folder. The example accession is a placeholder, not a recommendation or verified study.\n\n## Local installation
+Run the GEO preparation after downloading a matrix and completing the human-reviewed sample manifest:
+
+```bash
+
+hairrepigment prepare-geo-analysis --matrix data/geo/matrices/GSE12345_series_matrix.txt.gz --groups data/geo/sample_groups.json --out data/geo/analysis
+
+```
+
+The command creates `expression.tsv`, `groups.tsv`, `analysis_manifest.json`, and `run_limma.R`. In Colab, install R and Bioconductor limma, obtain the correct GPL annotation TSV with `ID` and `Gene Symbol` columns, then run `Rscript run_limma.R platform_annotation.tsv` from the output folder. The example accession is a placeholder, not a recommendation or verified study.
+
+## Local installation
 
 ```bash
 python -m venv .venv

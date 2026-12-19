@@ -9,7 +9,7 @@ from .annotate import annotate_paper
 from .evidence import validate_evidence, rank_targets
 from .dataset import merge_paper_sets
 from .reporting import write_json, write_markdown
-from .geo import GEOClient\nfrom .geo_series import GEOSeriesMatrixClient, inspect_series_matrix
+from .geo import GEOClient\nfrom .geo_series import GEOSeriesMatrixClient, inspect_series_matrix, matrix_url
 from .uniprot import UniProtClient
 from .reactome import ReactomeClient
 import os

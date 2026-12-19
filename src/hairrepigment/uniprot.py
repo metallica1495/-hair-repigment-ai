@@ -27,10 +27,17 @@ class UniProtClient:
             genes = item.get("genes", [])
             gene_names = []
             for gene in genes:
-                gene_names.extend(x.get("value", "") for x in gene.get("geneName", [])
-                                  if x.get("value"))
-                gene_names.extend(x.get("value", "") for x in gene.get("synonyms", [])
-                                  if x.get("value"))
+                primary = gene.get("geneName", {})
+                if isinstance(primary, dict) and primary.get("value"):
+                    gene_names.append(primary["value"])
+                elif isinstance(primary, list):
+                    gene_names.extend(x.get("value", "") for x in primary
+                                      if isinstance(x, dict) and x.get("value"))
+                synonyms = gene.get("synonyms", [])
+                if isinstance(synonyms, dict):
+                    synonyms = [synonyms]
+                gene_names.extend(x.get("value", "") for x in synonyms
+                                  if isinstance(x, dict) and x.get("value"))
             protein = item.get("proteinDescription", {}).get("recommendedName", {}).get("fullName", {}).get("value", "")
             results.append({
                 "accession": item.get("primaryAccession", ""),

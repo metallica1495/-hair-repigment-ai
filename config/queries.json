@@ -1,0 +1,14 @@
+{
+  "retmax_per_query": 100,
+  "date_from": "2000/01/01",
+  "date_to": null,
+  "queries": [
+    "\"Hair Pigmentation\"[MeSH Terms] AND (gray OR grey OR graying OR greying)",
+    "(hair greying OR hair graying OR premature hair graying) AND (melanocyte OR melanogenesis)",
+    "(melanocyte stem cell OR melanocyte stem cells) AND (hair follicle OR hair)",
+    "(hair graying OR hair greying) AND (oxidative stress OR reactive oxygen species)",
+    "(hair graying OR hair greying) AND (DNA damage OR senescence OR apoptosis)",
+    "(hair pigmentation OR hair graying) AND (GWAS OR IRF4 OR MITF OR genetics)",
+    "(hair follicle) AND (WNT OR KIT OR KITLG OR endothelin) AND pigmentation"
+  ]
+}

@@ -31,37 +31,27 @@ Open [Google Colab](https://colab.research.google.com/) in your Android browser,
 %pip install -e ".[dev]"
 ```
 
-Collect both literature sources and search GEO:
-
-```python
-!hairrepigment collect-geo
-```
-
-Map the candidate gene panel to standardized UniProt proteins and Reactome pathways:
-
-```python
-!hairrepigment map-targets
-```
-
-Collect both literature sources:
+Collect all literature sources and GEO metadata, then map the candidate gene panel:
 
 ```python
 !hairrepigment collect
 !hairrepigment collect-europepmc
+!hairrepigment collect-geo
+!hairrepigment map-targets
 ```
 
-Annotate either corpus (repeat for the second source):
+Merge PubMed and Europe PMC records, deduplicate by PMID, and annotate:
 
 ```python
-!hairrepigment annotate --input data/raw/papers.json --out data/processed/pubmed_annotated.json
-!hairrepigment annotate --input data/europepmc/papers.json --out data/processed/europepmc_annotated.json
+!hairrepigment merge --inputs data/raw/papers.json data/europepmc/papers.json --out data/merged/papers.json
+!hairrepigment annotate --input data/merged/papers.json --out data/processed/annotated.json
 ```
 
 Initialize a ledger and run the report after adding verified evidence:
 
 ```python
 !hairrepigment init-evidence
-!hairrepigment analyze --papers data/raw/papers.json --evidence data/processed/evidence.json --out reports
+!hairrepigment analyze --papers data/merged/papers.json --evidence data/processed/evidence.json --out reports
 ```
 
 The ledger starts empty by design. Add entries only after checking the cited source. Each entry should include target, claim, PMID, direction, evidence level and phenotype focus. The JSON Schema is in `schemas/evidence.schema.json`.

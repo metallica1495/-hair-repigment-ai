@@ -33,34 +33,22 @@ class EuropePMCClient:
                 break
             page += 1
             time.sleep(self.delay)
-        return [self._normalize(item) for item in records]
+        return [paper for item in records
+                if (paper := self._normalize(item)) is not None]
 
     @staticmethod
     def _normalize(item):
         pmid = str(item.get("pmid") or "").strip()
-        doi = str(item.get("doi") or "").strip()
-        source_id = str(item.get("id") or "").strip()
-        source = str(item.get("source") or "MED")
-        stable_id = pmid or (f"{source}:{source_id}" if source_id else doi)
-        if not stable_id:
-            return None
+        if not pmid:
+            return None  # The current evidence ledger is PMID-keyed; do not invent IDs.
         pubdate = str(item.get("firstPublicationDate") or "")
-        year = pubdate[:4] if len(pubdate) >= 4 else ""
         return Paper(
-            pmid=stable_id,
+            pmid=pmid,
             title=str(item.get("title") or "").strip(),
             abstract=str(item.get("abstractText") or "").strip(),
-            year=year,
+            year=pubdate[:4] if len(pubdate) >= 4 else "",
             journal=str(item.get("journalTitle") or "").strip(),
-            doi=doi,
+            doi=str(item.get("doi") or "").strip(),
             authors=str(item.get("authorString") or "").strip(),
-            pubmed_url=(f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/" if pmid else
-                        f"https://europepmc.org/article/{source}/{source_id}")
-        ).to_dict() if False else Paper(
-            pmid=stable_id, title=str(item.get("title") or "").strip(),
-            abstract=str(item.get("abstractText") or "").strip(), year=year,
-            journal=str(item.get("journalTitle") or "").strip(), doi=doi,
-            authors=str(item.get("authorString") or "").strip(),
-            pubmed_url=(f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/" if pmid else
-                        f"https://europepmc.org/article/{source}/{source_id}")
+            pubmed_url=f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/"
         )

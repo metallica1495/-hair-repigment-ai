@@ -1,17 +1,19 @@
 # HairRepigment AI
 
-**Version 0.5.0 — an evidence-first open-source research toolkit for hair greying biology and potential repigmentation.**
+**Version 0.6.0 — an evidence-first open-source research toolkit for hair greying biology and potential repigmentation.**
 
 The project's scientific priority is to distinguish restoration of pigment in an already-grey follicle from prevention/delay of future greying and from general melanocyte biology. These are different endpoints and must not be conflated.
 
 > **Research software only.** It does not diagnose, prescribe, recommend self-medication, or establish that any compound reverses grey hair. Automated annotations are search aids, not validated biological conclusions.
 
-## What v0.4 does
+## What v0.6 does
 
 - Retrieves bibliographic records and abstracts from PubMed (NCBI E-utilities).
 - Retrieves PMID-linked records from Europe PMC (REST API).
 - Searches NCBI GEO DataSets and downloads processed GEO Series Matrix files for selected GSE accessions.
 - Creates blank sample-group templates and validates explicit human-reviewed phenotype labels against the exact GEO sample roster.
+- Prepares numeric GEO expression matrices for a guarded limma workflow, exports expression and group tables, and records a transparent matrix-type assessment.
+- Supplies an R/limma script for probe-level and gene-symbol-level differential expression with moderated statistics and Benjamini–Hochberg adjusted p-values.
 - Extracts per-sample submitter metadata and matrix dimensions while explicitly refusing to infer gray/pigmented/control labels.
 - Maps candidate human genes to UniProtKB accessions and associated Reactome pathways.
 - Deduplicates within each source by PMID.
@@ -21,7 +23,7 @@ The project's scientific priority is to distinguish restoration of pigment in an
 - Creates an empty evidence ledger for human curation and validates PMID links before ranking.
 - Produces reproducible JSON and Markdown reports.
 
-**Important limitation:** GEO ingestion currently preserves the processed matrix file and extracts sample metadata; it does not yet perform differential expression, probe-to-gene normalization, or statistical group comparisons. Sample labels must be completed and source-verified by a human before any future group comparison. Group labels must be manually verified from the original GEO record/publication. Gene and pathway matches are based on text matching. A mention does not establish that a gene is causal, active, druggable, or therapeutically useful. The phenotype classifier is conservative but can miss papers and produce false positives. Inspect the original abstract/article.
+**Important limitation:** GEO analysis preparation now exports a limma starter workflow, but the R analysis is not executed by the Python CLI. Matrix-type detection is heuristic and cannot prove normalization. The workflow intentionally blocks raw-count candidates and ambiguous matrices; RNA-seq raw counts need a separate DESeq2/edgeR pipeline. Probe-to-gene annotation must be supplied from the correct GPL platform and organism, and reviewed by a human. The included limma script is only a simple two-group starter, not a substitute for paired, batch-aware, or multi-factor study design. Sample labels must be completed and source-verified by a human before any future group comparison. Group labels must be manually verified from the original GEO record/publication. Gene and pathway matches are based on text matching. A mention does not establish that a gene is causal, active, druggable, or therapeutically useful. The phenotype classifier is conservative but can miss papers and produce false positives. Inspect the original abstract/article.
 
 ## Quick start (Android / Google Colab)
 
@@ -58,7 +60,7 @@ Initialize a ledger and run the report after adding verified evidence:
 
 The ledger starts empty by design. Add entries only after checking the cited source. Each entry should include target, claim, PMID, direction, evidence level and phenotype focus. The JSON Schema is in `schemas/evidence.schema.json`.
 
-## Local installation
+Run the GEO preparation after downloading a matrix and completing the human-reviewed sample manifest:\n\n```bash\n\nhairrepigment prepare-geo-analysis --matrix data/geo/matrices/GSE12345_series_matrix.txt.gz --groups data/geo/sample_groups.json --out data/geo/analysis\n\n```\n\nThe command creates `expression.tsv`, `groups.tsv`, `analysis_manifest.json`, and `run_limma.R`. In Colab, install R and Bioconductor limma, obtain the correct GPL annotation TSV with `ID` and `Gene Symbol` columns, then run `Rscript run_limma.R platform_annotation.tsv` from the output folder. The example accession is a placeholder, not a recommendation or verified study.\n\n## Local installation
 
 ```bash
 python -m venv .venv
@@ -81,13 +83,13 @@ Optional NCBI environment variables: `NCBI_EMAIL` and `NCBI_API_KEY`. Never comm
 
 ## Current limitations and next milestones
 
-v0.4 is still a data-ingestion and discovery foundation, not an autonomous AI scientist. It downloads processed GEO matrices and extracts sample metadata, but does not yet normalize probe IDs, verify phenotype groups, perform differential-expression statistics, extract full-text claims, assess risk of bias, infer causal networks, or validate compound effects. Those steps require provenance, suitable study design and human review.
+v0.6 is still a research workflow foundation, not an autonomous AI scientist. It downloads processed GEO matrices and extracts sample metadata, but does not yet normalize probe IDs, verify phenotype groups, perform differential-expression statistics, extract full-text claims, assess risk of bias, infer causal networks, or validate compound effects. Those steps require provenance, suitable study design and human review.
 
 Planned sequence:
 - v0.3: harmonized cross-source dataset, gene/protein normalization and GEO/UniProt/Reactome connectors.
 - v0.4: evidence-claim extraction with exact source passages and human verification.
 - v0.5: target-compound mapping using ChEMBL/BindingDB/Open Targets, with separate pharmacology and hair-phenotype evidence.
-- v0.6: transparent evidence synthesis, contradiction analysis and hypothesis generation.
+- v0.6: guarded GEO matrix preparation and limma workflow export.
 
 No automated wet-lab execution, synthesis, procurement or clinical decisions are included. Any experimental or clinical progression requires qualified human oversight and appropriate ethics/safety review.
 

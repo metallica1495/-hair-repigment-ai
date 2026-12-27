@@ -1,4 +1,4 @@
-from hairrepigment.geo import GEOClient
+from hairrepigment.geo import GEOClient, rank_geo_candidates
 
 class Response:
     def __init__(self, payload, status=200):
@@ -32,3 +32,17 @@ def test_geo_summaries_normalizes_accession_and_metadata():
     assert item["accession"] == "GSE123"
     assert item["sample_count"] == "8"
     assert item["pubmed_ids"] == ["12345678"]
+
+def test_ranker_prefers_human_hair_follicle_records():
+    records = [
+        {"accession":"GSE1","title":"Human scalp hair follicle melanocyte expression","summary":"Pigmentation","taxon":"Homo sapiens","sample_count":"12"},
+        {"accession":"GSE2","title":"Mouse melanocyte development","summary":"Hair pigmentation","taxon":"Mus musculus","sample_count":"8"}
+    ]
+    ranked = rank_geo_candidates(records)
+    assert ranked[0]["accession"] == "GSE1"
+    assert ranked[0]["review_status"] == "metadata_shortlist_only"
+    assert "does not establish" in ranked[0]["critical_caveat"]
+
+def test_ranker_does_not_claim_phenotype_validation():
+    ranked = rank_geo_candidates([{"accession":"GSE3","title":"Grey hair study","summary":"","taxon":"Homo sapiens","sample_count":"4"}])
+    assert ranked[0]["review_status"] == "metadata_shortlist_only"

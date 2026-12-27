@@ -208,8 +208,9 @@ mat <- as.matrix(expr[, -1, drop=FALSE]); storage.mode(mat) <- "numeric"; rownam
 if (any(!is.finite(mat))) stop("Non-finite expression values")
 group <- factor(groups$group, levels=c(denominator, numerator))
 design <- model.matrix(~0 + group); colnames(design) <- levels(group)
-contrast <- limma::makeContrasts(contrasts=paste0(numerator, "-", denominator), levels=design)
-fit <- limma::eBayes(limma::contrasts.fit(limma::lmFit(mat, design), contrast))
+contrast <- rep(0, ncol(design)); names(contrast) <- colnames(design)
+contrast[[numerator]] <- 1; contrast[[denominator]] <- -1
+fit <- limma::eBayes(limma::contrasts.fit(limma::lmFit(mat, design), contrasts=contrast))
 probe <- limma::topTable(fit, number=Inf, sort.by="P")
 probe$feature_id <- rownames(probe)
 write.csv(probe, "probe_level_limma.csv", row.names=FALSE)
@@ -218,7 +219,7 @@ mapped <- merge(data.frame(feature_id=rownames(mat), mat, check.names=FALSE), an
 mapped <- mapped[!is.na(mapped$Gene_Symbol) & mapped$Gene_Symbol!="",]
 if (!nrow(mapped)) stop("No features mapped; inspect platform annotation")
 gene_mat <- limma::avereps(as.matrix(mapped[, names(expr)[-1], drop=FALSE]), ID=mapped$Gene_Symbol)
-gene_fit <- limma::eBayes(limma::contrasts.fit(limma::lmFit(gene_mat, design), contrast))
+gene_fit <- limma::eBayes(limma::contrasts.fit(limma::lmFit(gene_mat, design), contrasts=contrast))
 gene <- limma::topTable(gene_fit, number=Inf, sort.by="P")
 gene$gene_symbol <- rownames(gene)
 write.csv(gene, "gene_level_limma.csv", row.names=FALSE)

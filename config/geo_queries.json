@@ -1,9 +1,18 @@
 {
-  "retmax_per_query": 100,
+  "retmax_per_query": 250,
   "queries": [
     "(hair follicle[All Fields]) AND (melanocyte[All Fields] OR pigmentation[All Fields])",
-    "(gray hair[All Fields] OR grey hair[All Fields] OR hair graying[All Fields] OR hair greying[All Fields])",
-    "(hair follicle[All Fields]) AND (MITF[All Fields] OR TYR[All Fields] OR KITLG[All Fields])",
-    "(melanocyte stem cell[All Fields]) AND (skin[All Fields] OR hair[All Fields])"
-  ]
+    "(gray hair[All Fields] OR grey hair[All Fields] OR hair graying[All Fields] OR hair greying[All Fields] OR canities[All Fields])",
+    "(hair follicle[All Fields]) AND (MITF[All Fields] OR TYR[All Fields] OR KITLG[All Fields] OR SOX10[All Fields])",
+    "(melanocyte stem cell[All Fields]) AND (skin[All Fields] OR hair[All Fields])",
+    "(human[Organism]) AND (hair follicle[All Fields]) AND (expression profiling by high throughput sequencing[DataSet Type])",
+    "(Homo sapiens[Organism]) AND (scalp[All Fields] OR hair follicle[All Fields]) AND (melanocyte[All Fields] OR pigmentation[All Fields])",
+    "(Homo sapiens[Organism]) AND (alopecia[All Fields] OR hair follicle[All Fields]) AND (single cell[All Fields] OR single-cell[All Fields])"
+  ],
+  "ranking": {
+    "preferred_organism": "Homo sapiens",
+    "preferred_terms": ["gray hair", "grey hair", "hair greying", "hair graying", "canities", "hair follicle", "melanocyte", "pigmentation", "scalp"],
+    "single_cell_terms": ["single cell", "single-cell", "scRNA", "10x"],
+    "penalty_terms": ["mouse", "mice", "murine", "rat", "zebrafish"]
+  }
 }

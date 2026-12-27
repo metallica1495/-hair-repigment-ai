@@ -9,7 +9,7 @@ from .annotate import annotate_paper
 from .evidence import validate_evidence, rank_targets
 from .dataset import merge_paper_sets
 from .reporting import write_json, write_markdown
-from .geo import GEOClient
+from .geo import GEOClient, rank_geo_candidates
 from .geo_series import GEOSeriesMatrixClient, inspect_series_matrix, matrix_url
 from .geo_groups import create_group_template, validate_group_manifest
 from .geo_analysis import prepare_analysis
@@ -69,13 +69,22 @@ def collect_geo(args):
         print(f"{len(records):>4} GEO records: {query}")
         for record in records:
             all_records.setdefault(record["uid"], record)
+    ranked = rank_geo_candidates(list(all_records.values()), cfg.get("ranking"))
     result = {"metadata": {"retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
                            "source": "NCBI GEO DataSets via E-utilities",
                            "query_count": len(cfg["queries"]),
-                           "note": "Metadata discovery only; expression matrices are not downloaded or analyzed."},
-              "datasets": list(all_records.values())}
+                           "note": "Metadata discovery and heuristic shortlist only; suitability is not established until GEO records and linked papers are manually reviewed."},
+              "datasets": list(all_records.values()),
+              "ranked_candidates": ranked}
     write_json(result, args.out)
-    print(f"Saved {len(all_records)} unique GEO dataset records to {args.out}")
+    shortlist_path = Path(args.out).with_name("ranked_candidates.json")
+    write_json({"metadata": result["metadata"], "ranked_candidates": ranked}, shortlist_path)
+    print(f"Saved {len(all_records)} unique GEO records to {args.out}")
+    print(f"Saved metadata-only shortlist to {shortlist_path}")
+    for item in ranked[:15]:
+        print(f"{item['candidate_score']:>3}  {item.get('accession','')}  {item.get('taxon','')}  {item.get('title','')}")
+        print(f"     {item['geo_url']}")
+    print("IMPORTANT: shortlist scores do not verify gray/pigmented phenotypes or biological replicate suitability.")
 
 def fetch_geo_matrix(args):
     client = GEOSeriesMatrixClient()

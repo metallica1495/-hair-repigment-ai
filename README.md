@@ -13,7 +13,8 @@ The project's scientific priority is to distinguish restoration of pigment in an
 - Searches NCBI GEO DataSets and downloads processed GEO Series Matrix files for selected GSE accessions.
 - Creates blank sample-group templates and validates explicit human-reviewed phenotype labels against the exact GEO sample roster.
 - Prepares numeric GEO expression matrices for a guarded limma workflow, exports expression and group tables, and records a transparent matrix-type assessment.
-- Supplies an R/limma script for probe-level and gene-symbol-level differential expression with moderated statistics and Benjamini–Hochberg adjusted p-values.
+- Supplies an R/limma script for probe-level and gene-symbol-level differential expression with moderated statistics and Benjamini–Hochberg adjusted p-values; exports a curated repigmentation panel (MITF, TYR, TYRP1, DCT, KIT/KITLG, SOX10, WNT-pathway genes and stress/niche context genes) with explicit interpretation caveats.
+- Requires at least two biological replicates per group, exact sample-roster matching, human-verified phenotype labels, and human confirmation of the processed/log-scale normalization before exporting a comparison. For `gray_vs_pigmented`, the contrast is explicitly gray minus pigmented, so positive logFC means higher expression in gray samples.
 - Extracts per-sample submitter metadata and matrix dimensions while explicitly refusing to infer gray/pigmented/control labels.
 - Maps candidate human genes to UniProtKB accessions and associated Reactome pathways.
 - Deduplicates within each source by PMID.
@@ -68,7 +69,7 @@ hairrepigment prepare-geo-analysis --matrix data/geo/matrices/GSE12345_series_ma
 
 ```
 
-The command creates `expression.tsv`, `groups.tsv`, `analysis_manifest.json`, and `run_limma.R`. In Colab, install R and Bioconductor limma, obtain the correct GPL annotation TSV with `ID` and `Gene Symbol` columns, then run `Rscript run_limma.R platform_annotation.tsv` from the output folder. The example accession is a placeholder, not a recommendation or verified study.
+The command creates `expression.tsv`, `groups.tsv`, `contrast.tsv`, `repigmentation_gene_panel.tsv`, `analysis_manifest.json`, and `run_limma.R`. In Colab, install R and Bioconductor limma, obtain the correct GPL annotation TSV with `ID` and `Gene Symbol` columns, then run `Rscript run_limma.R platform_annotation.tsv` from the output folder. Results include `gene_level_limma.csv`, `probe_level_limma.csv`, and `repigmentation_target_panel_results.csv`; inspect FDR-adjusted p-values and the interpretation caveats rather than treating a panel hit as a treatment. The example accession is a placeholder, not a recommendation or verified study.
 
 ## Local installation
 
@@ -93,7 +94,7 @@ Optional NCBI environment variables: `NCBI_EMAIL` and `NCBI_API_KEY`. Never comm
 
 ## Current limitations and next milestones
 
-v0.6 is still a research workflow foundation, not an autonomous AI scientist. It downloads processed GEO matrices and extracts sample metadata, but does not yet normalize probe IDs, verify phenotype groups, perform differential-expression statistics, extract full-text claims, assess risk of bias, infer causal networks, or validate compound effects. Those steps require provenance, suitable study design and human review.
+v0.6 is still a research workflow foundation, not an autonomous AI scientist. It prepares a guarded two-group limma workflow and a curated target panel, but it does not execute R, normalize probe IDs, establish cell-type composition, extract full-text claims, assess risk of bias, infer causal networks, or validate compound effects. Those steps require provenance, suitable study design and human review.
 
 Planned sequence:
 - v0.3: harmonized cross-source dataset, gene/protein normalization and GEO/UniProt/Reactome connectors.

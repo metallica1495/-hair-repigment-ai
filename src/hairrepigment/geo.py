@@ -1,4 +1,5 @@
-"""NCBI GEO DataSets search and metadata retrieval via E-utilities."""
+"""NCBI GEO DataSets search, metadata retrieval, and transparent candidate ranking."""
+import re
 import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
@@ -53,3 +54,57 @@ class GEOClient:
                 "source": "NCBI GEO DataSets"
             })
         return records
+
+
+def rank_geo_candidates(records, ranking=None):
+    """Rank metadata candidates for manual review; never claim phenotype suitability."""
+    ranking = ranking or {}
+    preferred = [x.casefold() for x in ranking.get("preferred_terms", [
+        "gray hair", "grey hair", "hair greying", "hair graying", "canities",
+        "hair follicle", "melanocyte", "pigmentation", "scalp"
+    ])]
+    single_cell = [x.casefold() for x in ranking.get("single_cell_terms", [
+        "single cell", "single-cell", "scrna", "10x"
+    ])]
+    penalties = [x.casefold() for x in ranking.get("penalty_terms", [
+        "mouse", "mice", "murine", "rat", "zebrafish"
+    ])]
+    output = []
+    for record in records:
+        text = " ".join(str(record.get(k, "")) for k in ("title", "summary", "taxon", "gds_type")).casefold()
+        score = 0
+        reasons = []
+        taxon = str(record.get("taxon", "")).casefold()
+        if "homo sapiens" in taxon or "human" in taxon:
+            score += 8
+            reasons.append("human organism label")
+        elif taxon:
+            score -= 8
+            reasons.append("non-human organism label")
+        for term in preferred:
+            if term in text:
+                score += 3 if term in {"gray hair", "grey hair", "hair greying", "hair graying", "canities"} else 1
+                reasons.append(f"metadata term: {term}")
+        if any(term in text for term in single_cell):
+            score += 2
+            reasons.append("single-cell-related metadata")
+        if any(term in text for term in penalties):
+            score -= 6
+            reasons.append("non-human model term present")
+        try:
+            n = int(record.get("sample_count") or 0)
+        except (TypeError, ValueError):
+            n = 0
+        if n >= 4:
+            score += 1
+        item = dict(record)
+        item["candidate_score"] = score
+        item["ranking_reasons"] = reasons
+        item["review_status"] = "metadata_shortlist_only"
+        item["critical_caveat"] = (
+            "This score ranks title/summary metadata only. It does not establish that samples are "
+            "gray versus pigmented hair, that the tissue is a hair follicle, or that biological "
+            "replicates are suitable. Inspect the GEO record and linked paper."
+        )
+        output.append(item)
+    return sorted(output, key=lambda x: (-x["candidate_score"], x.get("accession", "")))

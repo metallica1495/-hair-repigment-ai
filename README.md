@@ -107,3 +107,8 @@ No automated wet-lab execution, synthesis, procurement or clinical decisions are
 ## License
 
 MIT. Retrieved bibliographic metadata and abstracts remain subject to the applicable source and publisher terms.
+
+
+### Focused GEO candidate discovery
+
+Run `hairrepigment collect-geo` to search human hair-follicle, scalp, melanocyte, pigmentation, gray/grey hair and single-cell terms. The command saves `data/geo/datasets.json` and `data/geo/ranked_candidates.json`, and prints the top metadata candidates with GEO links. Ranking is a transparent heuristic over titles/summaries/taxon/sample count only; it does not verify gray-versus-pigmented sample labels, follicle tissue, or biological replicate suitability. Manually review each GEO record and linked paper before downloading a matrix.
